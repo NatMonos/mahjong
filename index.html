@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>軽い麻雀卓</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;background:#fff;color:#000}
+body{font:18px/1.45 sans-serif;padding:6px 8px;max-width:760px;margin:0 auto}
+p,h2,h3,ul{margin:6px 0}h2{font-size:24px}h3{font-size:19px;margin-top:14px}ul{padding-left:22px}
+button{font:bold 18px/1.2 sans-serif;color:#000;background:#fff;border:2px solid #000;border-radius:6px;min-height:48px;padding:6px 12px;margin:3px 6px 3px 0;-webkit-tap-highlight-color:transparent}
+button.go{background:#000;color:#fff}button:disabled{color:#000}#undo:disabled{color:#767676;border-color:#767676}button small{display:block;font-size:14px}
+.top{border-bottom:2px solid #000;overflow:hidden}.top b{font-size:19px;line-height:54px}.top div{float:right}.top button{margin:3px 0 3px 6px}
+.t{display:inline-block;width:21px;height:28px;vertical-align:middle;background:url(t.png) 0 0/1000% 400% no-repeat}
+.g{white-space:nowrap;margin-right:5px}.pl{border-bottom:1px solid #000;padding:3px 0;font-size:16px}.rv{min-height:28px;line-height:28px;font-size:0}
+.cl{opacity:.35}.rc{outline:3px solid #000}em{font-style:normal;background:#000;color:#fff;padding:0 6px}
+.log{font-size:16px;min-height:24px}.say{border:2px solid #000;border-radius:6px;padding:4px 8px;min-height:130px}.say p{margin:2px 0 4px}
+.hand{margin:6px -3px 0;font-size:0}.hand button{width:14.28%;margin:0;padding:3px 0;border:3px solid #fff;border-radius:6px;text-align:center;vertical-align:top}
+.hand .t{width:42px;height:56px}.hand span{display:block;font-size:14px;line-height:18px;white-space:nowrap;letter-spacing:-.5px}
+.hand .rec{border-color:#000}.hand .sel{background:#000;color:#fff;border-color:#000}
+.hand .rec span{font-size:12px;letter-spacing:-1px;overflow:hidden}
+.sl,.ac{display:inline-block;margin:0 14px 8px 0;text-align:center;font-size:15px}.sl .t,.ac .t,.win .t{width:33px;height:44px}.em{background:none;border:2px dashed #000;box-sizing:border-box}.last{border-bottom:4px solid #000;padding-bottom:3px}
+table{border-collapse:collapse;margin:8px 0}td{border:1px solid #000;padding:5px 12px;text-align:right}
+@media(min-width:560px){.t{width:27px;height:36px}.rv{min-height:36px;line-height:36px}.hand .t{width:60px;height:80px}.hand span,.hand .rec span{font-size:16px;line-height:20px}}
+</style></head><body>
+<div class="top"><div><button id="undo" data-a="undo">1手戻す</button><button data-a="menu">役・設定</button></div><b>軽い麻雀卓</b></div>
+<div id="app"><p>1. ページは届きました</p><p id="st">2. プログラムはまだ動いていません</p></div>
+<script>
+// 先に文字を表示してから、ゲーム本体を読み込む。失敗したら画面に理由を出す
+function step(t) { var e = document.getElementById('st'); if (e) e.innerHTML = t; }
+window.onerror = function (m, f, l) {
+  var p = document.createElement('p'); p.appendChild(document.createTextNode('エラー：' + m + '（' + l + '行目）' + navigator.userAgent));
+  document.body.appendChild(p);
+};
+step('2. ゲームを読み込んでいます…');
+setTimeout(function () {
+  var s = document.createElement('script');
+  s.onerror = function () { step('2. ゲーム本体（game.js）を読み込めませんでした'); };
+  s.src = 'game.js'; document.body.appendChild(s);
+}, 500);
+</script>
+</body></html>
