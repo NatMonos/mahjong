@@ -1044,7 +1044,9 @@ function blocksOf(ids, nMeld) {
   var $ = function (i) { return document.getElementById(i); };
   var HON = ['東', '南', '西', '北', '白', '發', '中'], SU = ['マン', 'ピン', 'ソウ'], WHO = ['あなた', '右', '正面', '左'];
   var G, level = 'easy', view = 'play', hist = [], sel = null, ri = false, adv = null, opts = null, cadv = null, log = [];
-  function nm(k) { return k >= 27 ? HON[k - 27] : (k % 9 + 1) + SU[Math.floor(k / 9)]; }
+  // 牌の読み方
+  var YN = ['イー', 'リャン', 'サン', 'スー', 'ウー', 'ロー', 'チー', 'パー', 'キュー'], YH = ['トン', 'ナン', 'シャー', 'ペー', 'ハク', 'ハツ', 'チュン'];
+  function nm(k) { return k >= 27 ? YH[k - 27] : YN[k % 9] + SU[Math.floor(k / 9)]; }
   function tile(id, cls) {
     var p = id === 16 ? 34 : id === 52 ? 35 : id === 88 ? 36 : id < 0 ? 37 : id >> 2;
     return '<i class="t ' + (cls || '') + '" style="background-position:' + (p % 10) / 9 * 100 + '% ' + Math.floor(p / 10) / 3 * 100 + '%"></i>';
@@ -1121,10 +1123,10 @@ function blocksOf(ids, nMeld) {
       if (sel !== null) a += btn('back', 'おすすめに戻る');
       if (adv.action !== 'kan' || sel !== null) a += btn('more', '詳しく');
     }
-    var th = G.riichi.some(function (r, q) { return q && r; }), on = adv && adv.action !== 'tsumo', rec = on && adv.action !== 'kan' ? adv.list[0].id : null;
+    var th = G.riichi.some(function (r, q) { return q && r; }), on = adv && adv.action !== 'tsumo';
     var h = G.hands[0].map(function (id) {
       var k = kindOf(id), x = on && adv.list.filter(function (y) { return y.k === k; })[0];
-      return '<button class="h' + (id === rec ? ' rec' : '') + (id === sel ? ' sel' : '') + '" data-t="' + id + '"' + (x ? '' : ' disabled') + '>' + tile(id) + '<span>' + (id === rec ? '★' : '') + (th && x ? safe(x) : nm(k)) + '</span></button>';
+      return '<button class="h' + (id === sel ? ' sel' : '') + '" data-t="' + id + '"' + (x ? '' : ' disabled') + '>' + tile(id) + '<span>' + (th && x ? safe(x) : nm(k)) + '</span></button>';
     }).join('');
     return '<p class="inf"><b>東' + (G.round % 4 + 1) + '局' + (G.honba ? ' ' + G.honba + '本場' : '') + '</b>　残り' + G.wall.length + '枚　ドラ ' + doraKinds(G).map(function (k) { return kt(k) + nm(k); }).join(' ') + '</p>' +
       player(3) + player(2) + player(1) + player(0) + '<p class="log">' + (log.join('　') || '対局開始') + '</p><div class="say"><p>' + m + '</p>' + a + '</div><div class="hand">' + h + '</div>';
@@ -1137,7 +1139,7 @@ function blocksOf(ids, nMeld) {
         b.slots.concat([{ ks: b.head.ks, n: 2 }]).map(function (s) { var l = (s.n || 3) - s.ks.length, x = ''; for (var i = 0; i < l; i++) x += '<i class="t em"></i>'; return '<div class="sl">' + s.ks.map(kt).join('') + x + '<br>' + (l > 0 ? 'あと' + l + '枚' : '<b>完成</b>') + '</div>'; }).join('') + '</div>';
     }
     h += '<h3>狙う役</h3><p>' + PLAN[P] + '</p>';
-    if (e.acc.length) h += '<h3>' + (e.sh === 0 ? 'あがり牌' : '進む牌') + '（残り' + e.total + '枚）</h3><div>' + e.acc.slice(0, 20).map(function (a) { return '<div class="ac">' + kt(a.k) + '<br>' + a.n + '枚</div>'; }).join('') + '</div>';
+    if (e.acc.length) h += '<h3>' + (e.sh === 0 ? 'あがり牌' : '進む牌') + '（残り' + e.total + '枚）</h3><div>' + e.acc.slice(0, 20).map(function (a) { return '<div class="ac">' + kt(a.k) + '<br>' + nm(a.k) + '<br>' + a.n + '枚</div>'; }).join('') + '</div>';
     return h + '<p>' + btn('play', '卓に戻る', 1) + '</p>';
   }
   function end() {
@@ -1149,7 +1151,8 @@ function blocksOf(ids, nMeld) {
     return h + '<p>' + btn(G.over ? 'new2' : 'next', G.over ? 'もう一度' : '次の局へ', 1) + '</p>';
   }
   function menu() {
-    return '<h2>あがるための決まり</h2><p>3枚組を4つと、同じ牌2枚。3枚組は「連番」か「同じ牌3枚」です。さらに<b>役が1つ必要</b>です。迷ったら鳴かずにリーチ。</p><h3>まず覚える役</h3><ul><li><b>リーチ</b>　鳴かずにあと1枚で宣言</li><li><b>役牌</b>　白・發・中、場の風、自分の風を3枚</li><li><b>タンヤオ</b>　2〜8の数字だけ</li><li><b>平和</b>　連番だけで作り、両側で待つ（鳴き不可）</li><li><b>七対子</b>　ペアを7組（鳴き不可）</li><li><b>対々和</b>　全部を同じ牌3枚で</li><li><b>混一色</b>　数牌1種類と字牌だけ</li></ul><h3>画面の見方</h3><p>★がおすすめの牌。牌を押すと、その牌を切った場合の説明に変わります。左上が黒い5は「赤い5」で、ドラと同じボーナス牌です。薄い牌は鳴かれた牌、太枠はリーチした牌です。</p><h3>相手の強さ</h3><p>' +
+    var rd = [[0, 9], [9, 18], [18, 27], [27, 34]].map(function (g) { var o = ''; for (var k = g[0]; k < g[1]; k++) o += '<div class="ac">' + kt(k) + '<br>' + nm(k) + '</div>'; return '<div>' + o + '</div>'; }).join('');
+    return '<h2>あがるための決まり</h2><p>3枚組を4つと、同じ牌2枚。3枚組は「連番」か「同じ牌3枚」です。さらに<b>役が1つ必要</b>です。迷ったら鳴かずにリーチ。</p><h3>まず覚える役</h3><ul><li><b>リーチ</b>　鳴かずにあと1枚で宣言</li><li><b>役牌</b>　白・發・中、場の風、自分の風を3枚</li><li><b>タンヤオ</b>　2〜8の数字だけ</li><li><b>平和</b>　連番だけで作り、両側で待つ（鳴き不可）</li><li><b>七対子</b>　ペアを7組（鳴き不可）</li><li><b>対々和</b>　全部を同じ牌3枚で</li><li><b>混一色</b>　数牌1種類と字牌だけ</li></ul><h3>牌の読み方</h3>' + rd + '<h3>画面の見方</h3><p>おすすめの牌は名前で書いてあります。牌を押すと、その牌を切った場合の説明に変わります。左上が黒い5は「赤い5」で、ドラと同じボーナス牌です。薄い牌は鳴かれた牌、太枠はリーチした牌です。</p><h3>相手の強さ</h3><p>' +
       btn('easy', 'やさしい', level === 'easy') + btn('normal', 'ふつう', level === 'normal') + '</p><p>' + btn('new', '最初から始める') + btn('play', '卓に戻る', 1) + '</p>';
   }
   function render() {
